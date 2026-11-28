@@ -3,6 +3,16 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Long Exit node and Peers lists scroll instead of running off the screen
+  (#15). GNOME turns a submenu's scrollbar on only when its top menu has a
+  CSS `max-height`, and the Quick Settings toggle menu has none, so with
+  the Mullvad add-on's ~500 exit nodes the list was tens of thousands of
+  pixels tall. Both submenus now stop at `24em` and scroll past it; a short
+  list gets no scrollbar.
+
 ## [1.3.0] - 2026-11-15
 
 Connection types on the peer dots, and devices named by their machine
