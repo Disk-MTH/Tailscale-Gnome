@@ -3,6 +3,20 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Mullvad exit nodes show their country flag and reported location in the
+  Exit node submenu. The selected node also shows its flag in the status pill.
+- Tailnet and Mullvad exit nodes have separate filters. Search by machine
+  name, country, city or IP address. Mullvad relays only appear in the
+  Exit node submenu.
+
+### Fixed
+- Long Exit node and Peers lists scroll inside their submenus (#15). The
+  height follows the available screen space and the list follows keyboard
+  focus. Short lists fit without a scrollbar.
+
 ## [1.3.0] - 2026-11-15
 
 Connection types on the peer dots, and devices named by their machine

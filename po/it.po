@@ -738,6 +738,14 @@ msgstr "Nessuno"
 msgid "Auto"
 msgstr "Automatico"
 
+#: lib/menu/sections.js:170 lib/menu/sections.js:171
+msgid "Search exit nodes"
+msgstr "Cerca nodi di uscita"
+
+#: lib/menu/sections.js:200
+msgid "No matching exit nodes"
+msgstr "Nessun nodo di uscita corrispondente"
+
 #: lib/menu/sections.js:223
 msgid "No approved exit nodes"
 msgstr "Nessun nodo di uscita approvato"

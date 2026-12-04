@@ -34,11 +34,9 @@ terminal. Built for GNOME Shell 46 through 51, on Wayland and Xorg.
 
 ## If the menu runs off your screen
 
-This extension puts a lot into the Quick Settings menu: peers, exit nodes,
-five toggles, and the Taildrop, Serve and Funnel entry points. On a short screen, at
-a large text scale, or next to other extensions that add toggles of their own,
-the menu can grow past the bottom edge. GNOME's Quick Settings popup does not
-scroll, so anything below that edge is simply unreachable.
+Long Peers and Exit node lists scroll inside their own submenus. On a short
+screen, at a large text scale, or with other Quick Settings extensions,
+the Quick Settings popup as a whole can still extend past the bottom edge.
 
 That is a GNOME limitation rather than something this extension can fix from
 the inside, and the fix for it,
@@ -57,7 +55,7 @@ with any extension that crowds the menu, not only this one.
 | Feature | What it does |
 | ------- | ------------- |
 | **Connect** | One-click connect / disconnect and account switching, with a panel icon next to Wi-Fi while connected. |
-| **Exit nodes** | Pick None, Auto, or any peer, with a status pill and a panel warning if the selected node stops routing. |
+| **Exit nodes** | Pick None, Auto, or a specific exit node. Search the separate Tailnet and Mullvad lists by name, location or IP address. A status pill shows the selected node and the panel warns if it stops routing. |
 | **Funnel** | Publish, copy, and remove exposed services from a single dialog: HTTPS (a local server, a URL, a Unix socket, a file or folder, or fixed text, under an optional path), raw TCP or TLS-terminated TCP with optional PROXY protocol, and remove them one by one or all at once. |
 | **Serve** | Share a local service with the rest of your tailnet, from the same kind of dialog: HTTPS, HTTP, raw TCP or TLS-terminated TCP, on any port, with the same targets and options as Funnel. Ports used by a funnel are refused, so nothing private ends up on the internet by sharing a port with it. |
 | **Taildrop** | Send and receive files with peers, from the menu, from a keyboard shortcut, or from the file manager. See [Sending files](#sending-files). |
@@ -101,7 +99,7 @@ says so.
 | Connect / disconnect | ✅ | ✅ | ✅ | ✅ |
 | Login / logout from the menu | ✅ | ❌ | ✅ | ✅ |
 | Multi-account switching | ✅ | ✅ | ✅ | ❌ |
-| Exit nodes | ✅ None / Auto / peer | ✅ + Mullvad flags | ✅ | ✅ |
+| Exit nodes | ✅ None / Auto / peer + Mullvad flags | ✅ + Mullvad flags | ✅ | ✅ |
 | Warns when the exit node stops routing | ✅ | ❌ | ❌ | ❌ |
 | Peer list with copy address | ✅ IP or Magic DNS | ✅ IP | ✅ IP | ❌ |
 | Magic DNS toggle | ✅ | ✅ | ❌ | ❌ |
@@ -118,7 +116,7 @@ says so.
 | Shipped translations | ✅ FR · DE · IT | ❌ | ❌ | ❌ |
 | Degrades gracefully with no `tailscale` | ✅ | ❌ | ❌ | ❌ |
 | Custom login server ([Headscale](https://github.com/juanfont/headscale)) | ❌ *(soon…)* | ❌ | ✅ | ✅ |
-| Mullvad exit nodes with country flags | ❌ *(soon…)* | ✅ | ❌ | ❌ |
+| Mullvad exit nodes with country flags | ✅ | ✅ | ❌ | ❌ |
 | License | GPL-2.0-or-later | GPL-3.0 | GPL-2.0 | GPL-3.0 |
 
 ## Requirements
