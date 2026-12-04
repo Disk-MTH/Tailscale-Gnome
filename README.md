@@ -55,13 +55,27 @@ with any extension that crowds the menu, not only this one.
 | Feature | What it does |
 | ------- | ------------- |
 | **Connect** | One-click connect / disconnect and account switching, with a panel icon next to Wi-Fi while connected. |
-| **Exit nodes** | Pick None, Auto, or a specific exit node. Search the separate Tailnet and Mullvad lists by name, location or IP address. A status pill shows the selected node and the panel warns if it stops routing. |
+| **Exit nodes** | Choose None, Auto, or a specific node. The status pill shows the selection and the panel warns if the node stops routing. See [Choosing an exit node](#choosing-an-exit-node). |
 | **Funnel** | Publish, copy, and remove exposed services from a single dialog: HTTPS (a local server, a URL, a Unix socket, a file or folder, or fixed text, under an optional path), raw TCP or TLS-terminated TCP with optional PROXY protocol, and remove them one by one or all at once. |
 | **Serve** | Share a local service with the rest of your tailnet, from the same kind of dialog: HTTPS, HTTP, raw TCP or TLS-terminated TCP, on any port, with the same targets and options as Funnel. Ports used by a funnel are refused, so nothing private ends up on the internet by sharing a port with it. |
 | **Taildrop** | Send and receive files with peers, from the menu, from a keyboard shortcut, or from the file manager. See [Sending files](#sending-files). |
 | **Connection types** | Each peer's dot says whether it is reached directly, through Tailscale's DERP servers or through a peer relay, filled while a connection is up and a ring while the peer is idle, in colours of your choice, with the details on hover. On by default. |
 | **Menu toggles** | Magic DNS, accepted routes, Shields up, SSH server, and LAN access, one tap away. |
 | **Shortcuts** | Bind your own keys for connect, exit node, menu, admin console, Taildrop, Serve, and Funnels. |
+
+## Choosing an exit node
+
+Open **Quick Settings → Tailscale → Exit node**. Choose **None** to clear
+your selection, **Auto** to let Tailscale choose, or select a specific node.
+
+When Mullvad exit nodes are available on your tailnet, the menu shows separate
+**Tailnet** and **Mullvad** tabs. Use **Search exit nodes** to filter the current
+tab by machine name, city, country or IP address. Mullvad rows show the
+reported location and country flag, and the active Mullvad node carries its
+flag in the status pill.
+
+**Peers** lists and counts your tailnet devices. Mullvad relays appear in the
+**Exit node** menu.
 
 ## Sending files
 
@@ -86,10 +100,8 @@ guess, so the worst case is choosing the files yourself.
 
 ## Compared to the other Tailscale GNOME extensions
 
-Three other Tailscale extensions exist for GNOME Shell, and they are good at
-what they do. This table is what each one actually ships, read from their
-source, not from their README, in August 2026. Where they are ahead, the table
-says so.
+The other extensions in this table were checked against their source in
+August 2026.
 
 | | **Tailscale for GNOME**<br>(this one) | [Tailscale QS](https://extensions.gnome.org/extension/9193/tailscale-qs/) | [Tailscale Status](https://extensions.gnome.org/extension/5112/tailscale-status/) | [Tailscale Connect](https://extensions.gnome.org/extension/6843/tailscale-connect/) |
 | --- | :---: | :---: | :---: | :---: |
@@ -99,7 +111,7 @@ says so.
 | Connect / disconnect | ✅ | ✅ | ✅ | ✅ |
 | Login / logout from the menu | ✅ | ❌ | ✅ | ✅ |
 | Multi-account switching | ✅ | ✅ | ✅ | ❌ |
-| Exit nodes | ✅ None / Auto / peer + Mullvad flags | ✅ + Mullvad flags | ✅ | ✅ |
+| Exit nodes | ✅ None / Auto / peer, search, Mullvad flags | ✅ + Mullvad flags | ✅ | ✅ |
 | Warns when the exit node stops routing | ✅ | ❌ | ❌ | ❌ |
 | Peer list with copy address | ✅ IP or Magic DNS | ✅ IP | ✅ IP | ❌ |
 | Magic DNS toggle | ✅ | ✅ | ❌ | ❌ |

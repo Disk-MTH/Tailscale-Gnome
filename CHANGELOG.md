@@ -3,7 +3,7 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-05
 
 ### Added
 - Mullvad exit nodes show their country flag and reported location in the
@@ -15,7 +15,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Long Exit node and Peers lists scroll inside their submenus (#15). The
   height follows the available screen space and the list follows keyboard
-  focus. Short lists fit without a scrollbar.
+  focus. Short lists fit without a scrollbar. Thanks to @BuenGenio for the
+  original scrolling fix (#16).
 
 ## [1.3.0] - 2026-11-15
 
