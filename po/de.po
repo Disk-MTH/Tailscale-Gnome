@@ -739,6 +739,14 @@ msgstr "Keiner"
 msgid "Auto"
 msgstr "Automatisch"
 
+#: lib/menu/sections.js:170 lib/menu/sections.js:171
+msgid "Search exit nodes"
+msgstr "Exit-Nodes suchen"
+
+#: lib/menu/sections.js:200
+msgid "No matching exit nodes"
+msgstr "Keine passenden Exit-Nodes"
+
 #: lib/menu/sections.js:223
 msgid "No approved exit nodes"
 msgstr "Keine freigegebenen Exit-Nodes"

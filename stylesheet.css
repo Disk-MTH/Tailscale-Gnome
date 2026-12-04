@@ -57,6 +57,19 @@
     -tailscale-scroll-max-height: 24em;
 }
 
+.tailscale-exit-controls {
+    padding: 8px;
+}
+
+.tailscale-exit-fields,
+.tailscale-exit-types {
+    spacing: 6px;
+}
+
+.tailscale-exit-types .button {
+    padding: 4px 8px;
+}
+
 /* Sub-menu node items: tag the active exit node. */
 .tailscale-exit-node-active StLabel {
     font-weight: bold;
