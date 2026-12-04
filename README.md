@@ -34,11 +34,9 @@ terminal. Built for GNOME Shell 46 through 51, on Wayland and Xorg.
 
 ## If the menu runs off your screen
 
-This extension puts a lot into the Quick Settings menu: peers, exit nodes,
-five toggles, and the Taildrop, Serve and Funnel entry points. On a short screen, at
-a large text scale, or next to other extensions that add toggles of their own,
-the menu can grow past the bottom edge. GNOME's Quick Settings popup does not
-scroll, so anything below that edge is simply unreachable.
+Long Peers and Exit node lists scroll inside their own submenus. On a short
+screen, at a large text scale, or with other Quick Settings extensions,
+the Quick Settings popup as a whole can still extend past the bottom edge.
 
 That is a GNOME limitation rather than something this extension can fix from
 the inside, and the fix for it,
@@ -101,7 +99,7 @@ says so.
 | Connect / disconnect | ✅ | ✅ | ✅ | ✅ |
 | Login / logout from the menu | ✅ | ❌ | ✅ | ✅ |
 | Multi-account switching | ✅ | ✅ | ✅ | ❌ |
-| Exit nodes | ✅ None / Auto / peer | ✅ + Mullvad flags | ✅ | ✅ |
+| Exit nodes | ✅ None / Auto / peer + Mullvad flags | ✅ + Mullvad flags | ✅ | ✅ |
 | Warns when the exit node stops routing | ✅ | ❌ | ❌ | ❌ |
 | Peer list with copy address | ✅ IP or Magic DNS | ✅ IP | ✅ IP | ❌ |
 | Magic DNS toggle | ✅ | ✅ | ❌ | ❌ |
@@ -118,7 +116,7 @@ says so.
 | Shipped translations | ✅ FR · DE · IT | ❌ | ❌ | ❌ |
 | Degrades gracefully with no `tailscale` | ✅ | ❌ | ❌ | ❌ |
 | Custom login server ([Headscale](https://github.com/juanfont/headscale)) | ❌ *(soon…)* | ❌ | ✅ | ✅ |
-| Mullvad exit nodes with country flags | ❌ *(soon…)* | ✅ | ❌ | ❌ |
+| Mullvad exit nodes with country flags | ✅ | ✅ | ❌ | ❌ |
 | License | GPL-2.0-or-later | GPL-3.0 | GPL-2.0 | GPL-3.0 |
 
 ## Requirements

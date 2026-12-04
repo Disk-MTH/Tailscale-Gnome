@@ -5,13 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Mullvad exit nodes show their country flag and reported location in the
+  Exit node submenu. The selected node also shows its flag in the status pill.
+
 ### Fixed
-- Long Exit node and Peers lists scroll instead of running off the screen
-  (#15). GNOME turns a submenu's scrollbar on only when its top menu has a
-  CSS `max-height`, and the Quick Settings toggle menu has none, so with
-  the Mullvad add-on's ~500 exit nodes the list was tens of thousands of
-  pixels tall. Both submenus now stop at `24em` and scroll past it; a short
-  list gets no scrollbar.
+- Long Exit node and Peers lists scroll inside their submenus (#15). The
+  height follows the available screen space and the list follows keyboard
+  focus. Short lists fit without a scrollbar.
 
 ## [1.3.0] - 2026-11-15
 

@@ -9,7 +9,8 @@ import { assertEq, assertDeepEq, assertTrue, suite, test } from './harness.js';
 import { TailscaleClient, serveArgs, serveOffArgs } from '../lib/tailscale.js';
 import {
     accountsFromProfiles, backendStatus, buildSnapshot, busMessageMatters,
-    connectionPath, displayName, dnsLeaf, funnelClash, funnelMount, machineName, parseFunnels, sortByName,
+    connectionPath, displayName, dnsLeaf, exitNodeDisplayName, funnelClash, funnelMount,
+    machineName, parseFunnels, sortByName,
     parseServeConfig, parseServes, parseSwitchList, parseWroteLine,
     peersFromStatus, serveClash, snapshotEqual,
 } from '../lib/tailscale-parse.js';
@@ -297,6 +298,57 @@ suite('peersFromStatus', () => {
             { ExitNodeID: REAL_PEER.ID },
         );
         assertEq(peers[0].exitNode, true);
+    });
+});
+
+suite('exit-node location', () => {
+    const snapshot = (location, overrides = {}) => buildSnapshot({
+        BackendState: 'Running',
+        Peer: {
+            a: {
+                ...REAL_PEER,
+                HostName: 'fr-par-wg-001',
+                DNSName: 'fr-par-wg-001.example.ts.net.',
+                ExitNodeOption: true,
+                Location: location,
+                ...overrides,
+            },
+        },
+    }, { ExitNodeID: REAL_PEER.ID }, [], true, []);
+    const paris = { CountryCode: 'FR', Country: 'France', City: 'Paris' };
+
+    test('uses the country reported by the daemon in the exit-node label', () => {
+        const snap = snapshot({ ...paris, CountryCode: ' fr ' });
+        assertDeepEq(snap.exitNodes[0].location,
+            { countryCode: 'FR', country: 'France', city: 'Paris' });
+        assertEq(exitNodeDisplayName(snap.currentExitNode), '🇫🇷 fr-par-wg-001');
+        assertEq(displayName(snap.currentExitNode), 'fr-par-wg-001');
+        assertEq(exitNodeDisplayName(snapshot({ CountryCode: 'DE' }).currentExitNode),
+            '🇩🇪 fr-par-wg-001');
+    });
+
+    test('an offline pinned node that stops advertising still has its flag', () => {
+        const snap = snapshot(paris, { ExitNodeOption: false, Online: false });
+        assertEq(snap.exitNodes.length, 0);
+        assertEq(exitNodeDisplayName(snap.currentExitNode), '🇫🇷 fr-par-wg-001');
+    });
+
+    test('shows a plain label when location or its country code is unavailable', () => {
+        for (const location of [undefined, null, {}, { CountryCode: 33 },
+            { CountryCode: 'FRA' }, { CountryCode: 'ß' }]) {
+            const node = snapshot(location).currentExitNode;
+            assertEq(node.location, null);
+            assertEq(exitNodeDisplayName(node), 'fr-par-wg-001');
+        }
+    });
+
+    test('refreshes for changes to visible location fields only', () => {
+        const before = snapshot(paris);
+        assertEq(snapshotEqual(before, snapshot({ ...paris, CountryCode: 'CA' })), false);
+        assertEq(snapshotEqual(before, snapshot({ ...paris, Country: 'Other' })), false);
+        assertEq(snapshotEqual(before, snapshot({ ...paris, City: 'Lyon' })), false);
+        assertEq(snapshotEqual(before, snapshot(null)), false);
+        assertEq(snapshotEqual(before, snapshot({ ...paris, Latitude: 48.86 })), true);
     });
 });
 

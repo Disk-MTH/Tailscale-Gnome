@@ -51,6 +51,12 @@
     background-color: transparent;
 }
 
+/* The Peers and Exit node submenus scroll when their lists reach this cap
+   or the bottom of the work area (see scrollWhenLong in lib/menu/rows.js). */
+.tailscale-scroll-submenu {
+    -tailscale-scroll-max-height: 24em;
+}
+
 /* Sub-menu node items: tag the active exit node. */
 .tailscale-exit-node-active StLabel {
     font-weight: bold;
@@ -175,12 +181,6 @@
     spacing: 0;
 }
 
-/* The Peers and Exit node submenus scroll past this height instead of
-   pushing the rest of the menu off the screen (see scrollWhenLong in
-   lib/menu/rows.js). In em, so it grows with the text scale. */
-.tailscale-scroll-submenu {
-    max-height: 24em;
-}
 .tailscale-send-separator {
     background-color: rgba(255, 255, 255, 0.08);
     margin: 0 10px;
