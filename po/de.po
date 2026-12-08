@@ -809,7 +809,7 @@ msgstr "Wechsel zu %s"
 msgid "Active tailnet: %s"
 msgstr "Aktives Tailnet: %s"
 
-#: lib/menu/sections.js:435
+#: lib/menu/login-dialog.js:59
 msgid "Login"
 msgstr "Anmelden"
 
@@ -821,7 +821,7 @@ msgstr "Tailscale-Anmeldung wird geöffnet"
 msgid "Login flow started"
 msgstr "Anmeldevorgang gestartet"
 
-#: lib/menu/sections.js:452
+#: lib/menu/sections.js:558
 msgid "Logout"
 msgstr "Abmelden"
 
@@ -837,7 +837,7 @@ msgstr "Über Taildrop senden"
 msgid "Send to:"
 msgstr "Senden an:"
 
-#: lib/menu/send-dialog.js:299 prefs/taildrop.js:346
+#: lib/menu/login-dialog.js:58 lib/menu/send-dialog.js:299 prefs/taildrop.js:346
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -1465,6 +1465,22 @@ msgstr "Mit Taildrop senden"
 #: nautilus/tailscale-taildrop.py:301
 msgid "Send the selection to a Tailscale device"
 msgstr "Die Auswahl an ein Tailscale-Gerät senden"
+
+#: lib/menu.js:791
+msgid "Opening Headscale login"
+msgstr "Headscale-Anmeldung wird geöffnet"
+
+#: lib/menu/login-dialog.js:18
+msgid "Login to Headscale"
+msgstr "Bei Headscale anmelden"
+
+#: lib/menu/login-dialog.js:21
+msgid "Server URL"
+msgstr "Server-URL"
+
+#: lib/menu/login-dialog.js:32
+msgid "Enter a valid server URL starting with https:// or http://."
+msgstr "Gib eine gültige Server-URL ein, die mit https:// oder http:// beginnt."
 
 #~ msgid ""
 #~ "How often to check when the daemon cannot push its updates, in seconds (1 to "

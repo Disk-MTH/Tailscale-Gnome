@@ -123,6 +123,68 @@ function fakeClient({ api = null } = {}) {
     return { client, calls, apiCalls };
 }
 
+suite('account reauthentication', () => {
+    function switchProfile(prefs, backendState, loginResult = { ok: true }) {
+        const { client } = fakeClient();
+        const calls = [];
+        client._snapshot = { ...client.snapshot, canControl: true };
+        client._run = (args) => {
+            calls.push(args);
+            return { ok: true, code: 0, stdout: '', stderr: '' };
+        };
+        client._fetchStatus = async () => ({ json: { BackendState: backendState } });
+        client._fetchPrefs = async () => prefs;
+        client.login = async (server) => {
+            calls.push(['login', server]);
+            return loginResult;
+        };
+        client.refresh = async () => {};
+        try {
+            const result = settle(client.switchAccount('abc'));
+            return { result, calls };
+        } finally {
+            client.destroy();
+        }
+    }
+
+    test('reauthenticates at the target profile’s control server', () => {
+        const server = 'https://headscale.example.com';
+        const { result, calls } = switchProfile({ ControlURL: server }, 'NeedsLogin');
+        assertTrue(result.ok);
+        assertDeepEq(calls, [['switch', 'abc'], ['login', server]]);
+    });
+
+    test('uses the default server when the profile has no explicit server', () => {
+        const { calls } = switchProfile({ LoggedOut: true, ControlURL: '' }, 'Stopped');
+        assertDeepEq(calls, [['switch', 'abc'], ['login', null]]);
+    });
+
+    test('connects a valid profile without starting a new login', () => {
+        const { calls } = switchProfile({ ControlURL: 'https://headscale.example.com' }, 'Stopped');
+        assertDeepEq(calls, [['switch', 'abc'], ['up']]);
+    });
+
+    test('skips up when switch already connected the target profile', () => {
+        const { calls } = switchProfile({ ControlURL: 'https://headscale.example.com' }, 'Running');
+        assertDeepEq(calls, [['switch', 'abc']]);
+    });
+
+    test('reports a login that failed to start', () => {
+        const { result } = switchProfile(null, 'NeedsLogin', { ok: false, message: 'login failed' });
+        assertDeepEq(result, { ok: false, message: 'login failed', denied: false });
+    });
+
+    test('rejects an invalid server before starting an elevated command', () => {
+        const { client } = fakeClient();
+        try {
+            const result = settle(client.login('--force-reauth'));
+            assertDeepEq(result, { ok: false, message: 'Invalid login server URL' });
+        } finally {
+            client.destroy();
+        }
+    });
+});
+
 suite('refresh: which commands run', () => {
     test('a full refresh asks all four', () => {
         const { client, calls } = fakeClient();

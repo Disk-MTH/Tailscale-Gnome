@@ -3,6 +3,17 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Sign in to a Headscale server from the Tailnet menu using its base URL.
+
+### Fixed
+- When a saved profile needs to sign in again, use its configured control
+  server for the login.
+- Skip a second connect command when switching already brought the target
+  profile online.
+
 ## [1.4.0] - 2026-12-05
 
 ### Added
