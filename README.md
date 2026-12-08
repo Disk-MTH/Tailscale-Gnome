@@ -66,15 +66,14 @@ with any extension that crowds the menu, not only this one.
 
 ## Signing in to Headscale
 
-Open **Quick Settings → Tailscale → Tailnet → Login to Headscale…**.
+Open **Quick Settings → Tailscale → Tailnet → Headscale**.
 Enter your server's base URL (for example, `https://headscale.example.com`),
 then press **Login** and complete the polkit and browser steps. Depending on
 the server setup, the browser may ask your Headscale admin to register your
 device.
 
-Use **Login** in the Tailnet menu for Tailscale's hosted service. Tailscale
-saves both kinds of profile. Select a saved tailnet in the same menu to
-switch to it.
+Use **Tailscale** in the same menu to sign in to the hosted service.
+Select any saved tailnet to switch to its profile.
 
 ## Choosing an exit node
 
@@ -185,7 +184,7 @@ extension therefore runs a **small, fixed set** of commands through
 | Command | When it runs |
 | ------- | ------------ |
 | `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale set --operator=$USER` | When you click **Set operator** or request an action that offers to grant it. It applies to the active profile. Trigger the original action again after granting access. |
-| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale login --operator=$USER [--login-server=<url>]` | When you click **Login**, confirm the **Login to Headscale** dialog, or switch to a profile that needs to sign in again. The same command sets the operator on the new profile. |
+| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale login --operator=$USER [--login-server=<url>]` | When you click **Tailscale** in the Tailnet menu, confirm the **Login to Headscale** dialog, or switch to a profile that needs to sign in again. The same command sets the operator on the new profile. |
 | `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale logout` | When you click **Logout**. Removes the active profile and its operator setting. Other saved profiles remain available. |
 | `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale switch <profile-id>` | When you select a saved profile and the current user lacks operator access. A target that needs to sign in again can trigger a separate login authorization. |
 

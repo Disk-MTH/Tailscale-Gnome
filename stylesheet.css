@@ -85,8 +85,7 @@
     opacity: 0.65;
 }
 
-/* Paired buttons on one menu row, used twice: Taildrop | Funnels, and
-   Extension settings | Admin panel at the very bottom. */
+/* Action buttons grouped on a menu row. */
 .tailscale-bottom-buttons {
     spacing: 8px;
     padding: 4px 8px;

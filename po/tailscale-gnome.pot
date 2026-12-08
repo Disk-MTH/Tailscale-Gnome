@@ -808,7 +808,7 @@ msgstr ""
 msgid "Active tailnet: %s"
 msgstr ""
 
-#: lib/menu/sections.js:435
+#: lib/menu/login-dialog.js:59
 msgid "Login"
 msgstr ""
 
@@ -820,7 +820,7 @@ msgstr ""
 msgid "Login flow started"
 msgstr ""
 
-#: lib/menu/sections.js:452
+#: lib/menu/sections.js:558
 msgid "Logout"
 msgstr ""
 
@@ -836,7 +836,7 @@ msgstr ""
 msgid "Send to:"
 msgstr ""
 
-#: lib/menu/send-dialog.js:299 prefs/taildrop.js:346
+#: lib/menu/login-dialog.js:58 lib/menu/send-dialog.js:299 prefs/taildrop.js:346
 msgid "Cancel"
 msgstr ""
 
@@ -1418,10 +1418,6 @@ msgstr ""
 
 #: lib/menu.js:791
 msgid "Opening Headscale login"
-msgstr ""
-
-#: lib/menu/sections.js:569
-msgid "Login to Headscale…"
 msgstr ""
 
 #: lib/menu/login-dialog.js:18

@@ -808,7 +808,7 @@ msgstr "Passaggio a %s"
 msgid "Active tailnet: %s"
 msgstr "Tailnet attivo: %s"
 
-#: lib/menu/sections.js:435
+#: lib/menu/login-dialog.js:59
 msgid "Login"
 msgstr "Accedi"
 
@@ -820,7 +820,7 @@ msgstr "Apertura dell'accesso a Tailscale"
 msgid "Login flow started"
 msgstr "Procedura di accesso avviata"
 
-#: lib/menu/sections.js:452
+#: lib/menu/sections.js:558
 msgid "Logout"
 msgstr "Esci"
 
@@ -836,7 +836,7 @@ msgstr "Invia tramite Taildrop"
 msgid "Send to:"
 msgstr "Invia a:"
 
-#: lib/menu/send-dialog.js:299 prefs/taildrop.js:346
+#: lib/menu/login-dialog.js:58 lib/menu/send-dialog.js:299 prefs/taildrop.js:346
 msgid "Cancel"
 msgstr "Annulla"
 
@@ -1467,10 +1467,6 @@ msgstr "Invia la selezione a un dispositivo Tailscale"
 #: lib/menu.js:791
 msgid "Opening Headscale login"
 msgstr "Apertura dell’accesso a Headscale"
-
-#: lib/menu/sections.js:569
-msgid "Login to Headscale…"
-msgstr "Accedi a Headscale…"
 
 #: lib/menu/login-dialog.js:18
 msgid "Login to Headscale"
