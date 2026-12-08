@@ -1415,3 +1415,23 @@ msgstr ""
 #: nautilus/tailscale-taildrop.py:301
 msgid "Send the selection to a Tailscale device"
 msgstr ""
+
+#: lib/menu.js:791
+msgid "Opening Headscale login"
+msgstr ""
+
+#: lib/menu/sections.js:569
+msgid "Login to Headscale…"
+msgstr ""
+
+#: lib/menu/login-dialog.js:18
+msgid "Login to Headscale"
+msgstr ""
+
+#: lib/menu/login-dialog.js:21
+msgid "Server URL"
+msgstr ""
+
+#: lib/menu/login-dialog.js:32
+msgid "Enter a valid server URL starting with https:// or http://."
+msgstr ""

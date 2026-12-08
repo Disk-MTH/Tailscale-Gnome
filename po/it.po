@@ -1464,6 +1464,26 @@ msgstr "Invia con Taildrop"
 msgid "Send the selection to a Tailscale device"
 msgstr "Invia la selezione a un dispositivo Tailscale"
 
+#: lib/menu.js:791
+msgid "Opening Headscale login"
+msgstr "Apertura dell’accesso a Headscale"
+
+#: lib/menu/sections.js:569
+msgid "Login to Headscale…"
+msgstr "Accedi a Headscale…"
+
+#: lib/menu/login-dialog.js:18
+msgid "Login to Headscale"
+msgstr "Accedi a Headscale"
+
+#: lib/menu/login-dialog.js:21
+msgid "Server URL"
+msgstr "URL del server"
+
+#: lib/menu/login-dialog.js:32
+msgid "Enter a valid server URL starting with https:// or http://."
+msgstr "Inserisci un URL del server valido che inizi con https:// o http://."
+
 #~ msgid ""
 #~ "How often to check when the daemon cannot push its updates, in seconds (1 to "
 #~ "60)."

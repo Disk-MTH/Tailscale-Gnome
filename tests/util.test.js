@@ -9,9 +9,30 @@
 // step is allowed to accept, which is the part that does not vary.
 
 import { suite, test, assertEq, assertTrue } from './harness.js';
-import { chooseDownloadDir, taildropInboxDefault } from '../lib/util.js';
+import { chooseDownloadDir, loginServerUrl, taildropInboxDefault } from '../lib/util.js';
 
 const HOME = '/home/tester';
+
+suite('loginServerUrl', () => {
+    test('accepts a pasted base URL and preserves port and path', () => {
+        assertEq(loginServerUrl('  https://vpn.example.com:8443/headscale/\n'),
+            'https://vpn.example.com:8443/headscale/');
+        assertEq(loginServerUrl('http://[::1]:8080'), 'http://[::1]:8080');
+    });
+
+    test('rejects malformed, ambiguous or non-base URLs', () => {
+        for (const url of [
+            null, '', 'headscale.example.com', '--force-reauth',
+            'ftp://headscale.example.com', 'https:///headscale.example.com',
+            'https://headscale.example.com:0', 'https://headscale.example.com:65536',
+            'https://headscale.example.com/%zz', 'https://headscale.example.com/?',
+            'https://headscale.example.com/#', 'https://user:pass@headscale.example.com',
+            'https://headscale.example.com --force-reauth',
+            'https://headscale.example.com\\@other.example.com',
+        ])
+            assertEq(loginServerUrl(url), null, String(url));
+    });
+});
 
 // The filesystem probe the third fallback makes, as a fixture: the set of
 // directories the fake machine has. Defaults to none, so a test that says

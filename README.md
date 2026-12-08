@@ -55,6 +55,7 @@ with any extension that crowds the menu, not only this one.
 | Feature | What it does |
 | ------- | ------------- |
 | **Connect** | One-click connect / disconnect and account switching, with a panel icon next to Wi-Fi while connected. |
+| **Headscale** | Sign in to a self-hosted control server from the Tailnet menu and switch between saved Headscale and Tailscale profiles. |
 | **Exit nodes** | Choose None, Auto, or a specific node. The status pill shows the selection and the panel warns if the node stops routing. See [Choosing an exit node](#choosing-an-exit-node). |
 | **Funnel** | Publish, copy, and remove exposed services from a single dialog: HTTPS (a local server, a URL, a Unix socket, a file or folder, or fixed text, under an optional path), raw TCP or TLS-terminated TCP with optional PROXY protocol, and remove them one by one or all at once. |
 | **Serve** | Share a local service with the rest of your tailnet, from the same kind of dialog: HTTPS, HTTP, raw TCP or TLS-terminated TCP, on any port, with the same targets and options as Funnel. Ports used by a funnel are refused, so nothing private ends up on the internet by sharing a port with it. |
@@ -62,6 +63,18 @@ with any extension that crowds the menu, not only this one.
 | **Connection types** | Each peer's dot says whether it is reached directly, through Tailscale's DERP servers or through a peer relay, filled while a connection is up and a ring while the peer is idle, in colours of your choice, with the details on hover. On by default. |
 | **Menu toggles** | Magic DNS, accepted routes, Shields up, SSH server, and LAN access, one tap away. |
 | **Shortcuts** | Bind your own keys for connect, exit node, menu, admin console, Taildrop, Serve, and Funnels. |
+
+## Signing in to Headscale
+
+Open **Quick Settings → Tailscale → Tailnet → Login to Headscale…**.
+Enter your server's base URL (for example, `https://headscale.example.com`),
+then press **Login** and complete the polkit and browser steps. Depending on
+the server setup, the browser may ask your Headscale admin to register your
+device.
+
+Use **Login** in the Tailnet menu for Tailscale's hosted service. Tailscale
+saves both kinds of profile. Select a saved tailnet in the same menu to
+switch to it.
 
 ## Choosing an exit node
 
@@ -127,7 +140,7 @@ August 2026.
 | Keyboard shortcuts | ✅ 7 bindable | ❌ | ❌ | ❌ |
 | Shipped translations | ✅ FR · DE · IT | ❌ | ❌ | ❌ |
 | Degrades gracefully with no `tailscale` | ✅ | ❌ | ❌ | ❌ |
-| Custom login server ([Headscale](https://github.com/juanfont/headscale)) | ❌ *(soon…)* | ❌ | ✅ | ✅ |
+| Custom login server ([Headscale](https://github.com/juanfont/headscale)) | ✅ | ❌ | ✅ | ✅ |
 | Mullvad exit nodes with country flags | ✅ | ✅ | ❌ | ❌ |
 | License | GPL-2.0-or-later | GPL-3.0 | GPL-2.0 | GPL-3.0 |
 
@@ -167,20 +180,20 @@ on their own. No reload, no logout.
 On Linux the Tailscale daemon only accepts state-changing commands from
 root or from the Unix user named in its `OperatorUser` pref. The
 extension therefore runs a **small, fixed set** of commands through
-`pkexec`, each behind an interactive polkit password prompt:
+`pkexec`. Polkit decides when to show an administrator authentication prompt.
 
 | Command | When it runs |
 | ------- | ------------ |
-| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale set --operator=$USER` | Only when an action needs it: the Quick Settings toggle, the connect shortcut, the Taildrop, Serve and Funnels entries, or the **Set operator** button. Never on its own at login. Makes every later command work without a prompt. |
-| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale login --operator=$USER` | When you click **Login**. Tailscale refuses a plain login on operator-set profiles, so this keeps the operator pref on the new profile too. |
-| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale logout` | When you click **Logout**. One prompt only; the next **Login** restores the operator pref on its own. |
-| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale switch <profile-id>` | When you switch accounts without an operator set, typically right after a logout. |
+| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale set --operator=$USER` | When you click **Set operator** or request an action that offers to grant it. It applies to the active profile. Trigger the original action again after granting access. |
+| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale login --operator=$USER [--login-server=<url>]` | When you click **Login**, confirm the **Login to Headscale** dialog, or switch to a profile that needs to sign in again. The same command sets the operator on the new profile. |
+| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale logout` | When you click **Logout**. Removes the active profile and its operator setting. Other saved profiles remain available. |
+| `pkexec /usr/bin/env TS_BE_CLI=1 <path>/tailscale switch <profile-id>` | When you select a saved profile and the current user lacks operator access. A target that needs to sign in again can trigger a separate login authorization. |
 
 Safeguards:
 
-- Every elevated command is a **literal argument vector**, readable
-  as-is in the source; nothing typed by a user, read from a file or
-  built at runtime is ever concatenated into it (no `sh -c`).
+- Every elevated command goes directly through an **argument vector**.
+  The validated control server URL belongs to a single
+  `--login-server=<url>` argument.
 - `<path>` is never a setting and never taken on trust from `$PATH`. It
   is checked against a fixed list of root-owned system directories in
   `lib/spawn.js` (`/usr/bin`, `/usr/local/bin`, `/bin`, `/usr/sbin`,
@@ -200,7 +213,7 @@ Safeguards:
   starts as the daemon and refuses the command. `TS_BE_CLI` is
   Tailscale's own override for this; `env` is the only way to set a
   variable across `pkexec`, which wipes the environment. `env` is not a
-  shell, and the vector stays literal.
+  shell.
 - Each of the four is written out whole, `pkexec` included, at the one
   place in `lib/tailscale.js` that runs it, so
   `grep -n "'pkexec'" lib/tailscale.js` lists all of them.
@@ -405,13 +418,11 @@ half-working.
 
 ### Do I need root or `sudo` to use it?
 
-Only once, and only when you first ask for something. The Tailscale daemon
-accepts state-changing commands from root or from the user named in its
-`OperatorUser` pref, so the extension asks polkit once to set you as
-operator; after that, connecting, exit nodes, Taildrop, Serve and Funnel run
-with no prompt at all. The full list of elevated commands is in
-[Privileged operations](#privileged-operations) above, four of them, each a
-literal argument vector.
+Once your user is the active profile's operator, connecting and
+disconnecting, choosing exit nodes, Taildrop, Serve and Funnel run without
+polkit. Login and Logout still go through polkit, as does switching
+without operator access. See [Privileged operations](#privileged-operations)
+for the full list.
 
 The extension never asks on its own. Reading Tailscale needs no operator, so
 until the pref is set the menu still shows your peers, their addresses and
@@ -436,9 +447,8 @@ your tailnet allows.
 
 ### Does it work with Headscale or another custom login server?
 
-Not yet, but it is planned. There is no login-server setting today, so a
-self-hosted [Headscale](https://github.com/juanfont/headscale) control plane is
-out of reach for now.
+Yes. The [Headscale sign-in dialog](#signing-in-to-headscale) accepts a custom
+HTTP(S) control server URL and uses the server's interactive login flow.
 
 ### Does it read my clipboard, or send anything anywhere?
 
