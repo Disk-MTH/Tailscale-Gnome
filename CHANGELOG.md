@@ -3,7 +3,7 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.5.0]
 
 ### Added
 - Sign in to a Headscale server from the Tailnet menu using its base URL.
@@ -13,6 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   server for the login.
 - Skip a second connect command when switching already brought the target
   profile online.
+- Speed up exit node search by reusing menu rows while filtering.
 
 ## [1.4.0] - 2026-12-05
 
