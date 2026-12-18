@@ -1,0 +1,28 @@
+name: Extension checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install GJS and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gjs gettext libglib2.0-bin zip unzip
+          npm ci --ignore-scripts
+      - run: make check
