@@ -8,10 +8,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - Peers and exit nodes load on demand in pages of 24. Exit node search
   covers the entire selected tab. Changing a peer connection no longer
-  rebuilds an unrelated Mullvad list.
+  rebuilds an unrelated Mullvad list. Filtering reuses the visible rows
+  and caches search terms until the exit list changes.
 - Taildrop measures up to four selections at once and updates rows in place.
 
 ### Fixed
+- Recheck the active account and live service configuration before each
+  Serve or Funnel change, including individual steps in a bulk removal.
+- Close an outstanding desktop file chooser when Taildrop is dismissed.
 - Restored ZIP and folder sends. Invalid passwords and duplicate archive
   names now stop the transfer. ZIP stores symlinks without following them.
 - Refresh profile details, permissions and published services on external

@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import { TailscaleClient } from '../tailscale-gnome@diskmth.fr/lib/tailscale.js';
 import { PeerRow } from '../tailscale-gnome@diskmth.fr/lib/menu/rows.js';
 
 const uuid = 'tailscale-gnome@diskmth.fr';
@@ -68,7 +69,6 @@ async function checkMenus(extension) {
         if (path === '/localapi/v0/profiles/') json = [];
         return { status: 200, json };
     };
-    client._startWatch = () => {};
     await client.refresh();
     extension._indicator.openMenu();
     await delay(350);
@@ -169,6 +169,10 @@ async function enableTarget() {
 async function run() {
     await delay(1800);
     Main.overview.hide();
+    // Even in a local test session the real system Unix socket may be
+    // accessible. Route the initial read to the stub CLI, then use fixtures.
+    TailscaleClient.prototype._startWatch = () => {};
+    TailscaleClient.prototype._localApiJson = async () => null;
     const extension = await enableTarget();
     await checkMenus(extension);
     await checkDialogs(extension);
