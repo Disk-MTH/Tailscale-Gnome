@@ -1480,6 +1480,158 @@ msgstr "URL del server"
 msgid "Enter a valid server URL starting with https:// or http://."
 msgstr "Inserisci un URL del server valido che inizi con https:// o http://."
 
+#: lib/menu/rows.js:522
+msgid "Test speed"
+msgstr "Testa la velocità"
+
+#: lib/menu/speed-test-dialog.js:27 prefs/general.js:244
+msgid "iperf3 is not installed"
+msgstr "iperf3 non è installato"
+
+#: lib/menu/speed-test-dialog.js:29
+msgid "The peer is no longer available on this connection."
+msgstr "Il peer non è più disponibile su questa connessione."
+
+#: lib/menu/speed-test-dialog.js:31
+msgid "The speed test timed out."
+msgstr "Tempo scaduto per il test di velocità."
+
+#: lib/menu/speed-test-dialog.js:33
+msgid ""
+"Test failed. Check the iperf3 server on the peer and access to TCP port 5201."
+msgstr "Test non riuscito. Verifica il server iperf3 sul peer e l’accesso alla porta TCP 5201."
+
+#: lib/menu/speed-test-dialog.js:67
+msgid "Peer speed test"
+msgstr "Test di velocità con un peer"
+
+#: lib/menu/speed-test-dialog.js:74
+msgid "Upload"
+msgstr "Invio"
+
+#: lib/menu/speed-test-dialog.js:76
+msgid "Download"
+msgstr "Ricezione"
+
+#: lib/menu/speed-test-dialog.js:78
+msgid "TCP latency during upload"
+msgstr "Latenza TCP durante l’invio"
+
+#: lib/menu/speed-test-dialog.js:79
+msgid "Each direction runs for 5 seconds and can use a lot of data."
+msgstr "Il test dura 5 secondi per direzione e può consumare molti dati."
+
+#: lib/menu/speed-test-dialog.js:80
+msgid "Run this command on the peer before testing."
+msgstr "Esegui questo comando sul peer prima del test."
+
+#: lib/menu/speed-test-dialog.js:82
+msgid "Start test"
+msgstr "Avvia test"
+
+#: lib/menu/speed-test-dialog.js:118
+msgid "Testing download…"
+msgstr "Test di ricezione…"
+
+#: lib/menu/speed-test-dialog.js:118
+msgid "Testing upload…"
+msgstr "Test di invio…"
+
+#: lib/menu/speed-test-dialog.js:126
+#, javascript-format
+msgid "%s Mbps"
+msgstr "%s Mbit/s"
+
+#: lib/menu/speed-test-dialog.js:129 prefs/netcheck.js:77
+#, javascript-format
+msgid "%s ms"
+msgstr "%s ms"
+
+#: lib/menu/speed-test-dialog.js:130
+msgid "Path unavailable"
+msgstr "Percorso non disponibile"
+
+#: lib/menu/speed-test-dialog.js:132
+msgid "Test complete"
+msgstr "Test completato"
+
+#: lib/menu/speed-test-dialog.js:141
+msgid "Test again"
+msgstr "Ripeti test"
+
+#: prefs/general.js:235
+msgid "Peer speed tests"
+msgstr "Test di velocità con i peer"
+
+#: prefs/general.js:236
+msgid ""
+"Show a speed test button for online peers. The peer must run an iperf3 "
+"server."
+msgstr "Mostra un pulsante per il test di velocità sui peer online. Sul peer deve essere in esecuzione un server iperf3."
+
+#: prefs/general.js:245
+msgid "Install iperf3 with your package manager, then reopen this window."
+msgstr "Installa iperf3 con il gestore di pacchetti e riapri questa finestra."
+
+#: prefs/netcheck.js:14
+msgid "Local network"
+msgstr "Rete locale"
+
+#: prefs/netcheck.js:16
+msgid "Network diagnostic"
+msgstr "Diagnostica di rete"
+
+#: prefs/netcheck.js:17
+msgid ""
+"Run tailscale netcheck from this device to check connectivity and relay "
+"latency."
+msgstr "Esegui tailscale netcheck da questo dispositivo per verificare la connettività e la latenza dei relay."
+
+#: prefs/netcheck.js:20 prefs/netcheck.js:53 prefs/netcheck.js:91
+msgid "Run check"
+msgstr "Avvia verifica"
+
+#: prefs/netcheck.js:28
+msgid "Connectivity"
+msgstr "Connettività"
+
+#: prefs/netcheck.js:35
+msgid "NAT mapping varies by destination"
+msgstr "La mappatura NAT varia in base alla destinazione"
+
+#: prefs/netcheck.js:37
+msgid "Captive portal detected"
+msgstr "Captive portal rilevato"
+
+#: prefs/netcheck.js:67
+msgid "Checking connectivity…"
+msgstr "Verifica della connettività…"
+
+#: prefs/netcheck.js:74
+msgid "Unknown"
+msgstr "Sconosciuto"
+
+#: prefs/netcheck.js:74
+msgid "Yes"
+msgstr "Sì"
+
+#: prefs/netcheck.js:74
+msgid "No"
+msgstr "No"
+
+#: prefs/netcheck.js:80
+#, javascript-format
+msgid "Nearest DERP: %s (%s)"
+msgstr "DERP più vicino: %s (%s)"
+
+#: prefs/netcheck.js:81
+msgid "Nearest DERP unknown"
+msgstr "DERP più vicino sconosciuto"
+
+#: prefs/netcheck.js:87
+msgid "Network check failed. Try running tailscale netcheck in a terminal."
+msgstr "Verifica di rete non riuscita. Prova a eseguire tailscale netcheck in un terminale."
+
 #~ msgid ""
 #~ "How often to check when the daemon cannot push its updates, in seconds (1 to "
 #~ "60)."

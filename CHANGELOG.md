@@ -3,6 +3,16 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0]
+
+### Added
+- Optional iperf3 speed tests from the Peers menu. Measure TCP upload and
+  download separately, see the paths observed during each transfer and,
+  when available, TCP latency during upload. Enable **Peer speed tests**
+  in General settings and run an iperf3 server on the peer.
+- Run a local network diagnostic in General settings with `tailscale netcheck`,
+  even without iperf3.
+
 ## [1.5.0]
 
 ### Added
