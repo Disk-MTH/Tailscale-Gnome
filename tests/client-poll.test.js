@@ -547,3 +547,101 @@ suite('IPN bus activity', () => {
         assertEq(client._busSettleId, 0);
     });
 });
+
+suite('Serve and Funnel edits recheck the daemon', () => {
+    const config = '/localapi/v0/serve-config';
+    const status = '/localapi/v0/status';
+    const spec = { kind: 'https', httpsPort: 443, target: '8080', path: '/' };
+    function fixture() {
+        const api = {
+            [status]: JSON.parse(STATUS),
+            [config]: JSON.parse(FUNNEL),
+            '/localapi/v0/prefs': JSON.parse(PREFS),
+            '/localapi/v0/profiles/': [],
+            '/localapi/v0/profiles/current': {},
+        };
+        const { client, calls } = fakeClient({ api });
+        const snapshot = settle(client.refresh());
+        return { api, client, calls, entry: snapshot.funnels[0] };
+    }
+
+    test('a new private route blocks publication despite an empty menu', () => {
+        const { api, client } = fixture();
+        api[config] = {};
+        settle(client.refresh());
+        api[config] = { ...JSON.parse(FUNNEL), AllowFunnel: {} };
+        const result = settle(client.addFunnel(spec));
+        assertEq(result.ok, false);
+        assertTrue(result.message.includes('shared with Serve'));
+        assertEq(client.snapshot.serves.length, 1);
+        client.destroy();
+    });
+
+    test('external changes to a target block removal and refresh the menu', () => {
+        const { api, client, calls, entry } = fixture();
+        api[config].Web['box.tail1234.ts.net:443'].Handlers['/'].Proxy = 'http://localhost:9000';
+        const result = settle(client.removeFunnel(entry));
+        assertEq(result.reason, 'changed');
+        assertDeepEq(calls, []);
+        assertEq(client.snapshot.funnels[0].target, 'http://localhost:9000');
+        client.destroy();
+    });
+
+    test('a profile switch blocks even an otherwise identical command', () => {
+        const { api, client, calls, entry } = fixture();
+        api[status].Self.ID = 'another-device';
+        assertEq(settle(client.removeFunnel(entry)).reason, 'changed');
+        assertDeepEq(calls, []);
+        client.destroy();
+    });
+
+    test('an unreadable configuration cannot be treated as an empty one', () => {
+        const { api, client } = fixture();
+        delete api[config];
+        client._run = () => ({ ok: true, stdout: 'broken JSON', stderr: '' });
+        assertEq(settle(client.addServe(spec)).reason, 'unavailable');
+        client.destroy();
+    });
+
+    test('a second edit is refused until the first has refreshed', () => {
+        const { client, entry } = fixture();
+        const first = client.removeServe(entry);
+        const second = client.removeFunnel(entry);
+        assertEq(settle(second).reason, 'busy');
+        assertEq(settle(first).reason, 'changed');
+        client.destroy();
+    });
+
+    test('bulk removal stops before an intervening replacement', () => {
+        const { client, api } = fixture();
+        const handlers = api[config].Web['box.tail1234.ts.net:443'].Handlers;
+        handlers['/docs'] = { Proxy: 'http://localhost:4000' };
+        settle(client.refresh());
+        const writes = [];
+        client._run = args => {
+            writes.push(args);
+            delete handlers['/'];
+            handlers['/docs'].Proxy = 'http://localhost:5000';
+            return { ok: true, stdout: '', stderr: '' };
+        };
+        assertEq(settle(client.removeAllFunnels()).reason, 'changed');
+        assertDeepEq(writes, [['funnel', '--https=443', '--set-path=/', 'off']]);
+        client.destroy();
+    });
+
+    test('a successful CLI fallback still allows an unchanged removal', () => {
+        const { client, api, entry } = fixture();
+        delete api[config];
+        const writes = [];
+        client._run = args => {
+            if (args[1] === 'status')
+                return { ok: true, stdout: writes.length ? 'null' : FUNNEL, stderr: '' };
+            writes.push(args);
+            return { ok: true, stdout: '', stderr: '' };
+        };
+        assertTrue(settle(client.removeFunnel(entry)).ok);
+        assertEq(writes.length, 1);
+        assertDeepEq(client.snapshot.funnels, []);
+        client.destroy();
+    });
+});

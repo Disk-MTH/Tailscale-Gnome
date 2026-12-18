@@ -119,6 +119,16 @@ async function checkMenus(extension) {
 async function checkDialogs(extension) {
     const client = extension._client;
     const toggle = extension._indicator._toggle;
+    toggle.openServe();
+    await delay(250);
+    const dialogServe = toggle._openDialog;
+    assert(!!dialogServe, 'Serve opens with current profile');
+    const changed = await dialogServe._onRemove({
+        kind: 'https', httpsPort: 443, path: '/', target: '8080', public: false,
+    });
+    assert(!changed.ok && changed.message.includes('changed'), 'stale service produces feedback');
+    dialogServe.close();
+    await delay(300);
     const targets = [{ ip: '100.81.0.1', host: 'device-0' }];
     client.fileTargets = async () => ({ targets });
     await toggle.runSendFlow([]);
