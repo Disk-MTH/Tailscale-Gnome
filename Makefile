@@ -26,7 +26,7 @@ PY_SOURCES  := $(wildcard nautilus/*.py)
 PO_FILES    := $(wildcard po/*.po)
 MO_FILES    := $(patsubst po/%.po,locale/%/LC_MESSAGES/$(DOMAIN).mo,$(PO_FILES))
 
-.PHONY: all schemas install uninstall enable disable reset pack clean test check test-syntax help \
+.PHONY: all schemas install uninstall enable disable reset pack clean test check test-syntax test-shell help \
         translations pot update-po nested nested-raw nested-config
 
 all: schemas translations
@@ -46,6 +46,7 @@ help:
 	@printf "  nested-raw   Same, with every extension's output left in\n"
 	@printf "  pack         Build a publishable .shell-extension.zip\n"
 	@printf "  check        Run tests, lint, validate schemas and check the package\n"
+	@printf "  test-shell   Exercise the packaged extension in a headless GNOME Shell\n"
 	@printf "  test-syntax  Check syntax of all JS modules with Node.js\n"
 	@printf "  test         Run the unit tests for the pure modules via gjs\n"
 	@printf "  clean        Remove generated files\n"
@@ -187,9 +188,12 @@ nested-config:
 	    || printf "Note: not enabled here, so the nested shell will not load it.\n      Run 'make enable' first.\n\n"
 
 test-syntax:
-	@set -e; for f in $(SOURCES) tests/*.js; do \
+	@set -e; for f in $(SOURCES) tests/*.js tests/shell/*.js; do \
 	    node --input-type=module --check < "$$f" || { echo "Failed: $$f"; exit 1; }; \
 	done
+
+test-shell: pack
+	@bash tests/shell/run.sh
 
 check: test-syntax test pack
 	@npm run lint
