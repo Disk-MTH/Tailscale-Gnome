@@ -6,7 +6,8 @@
 import GLib from 'gi://GLib';
 
 import { assertEq, assertDeepEq, assertTrue, suite, test } from './harness.js';
-import { TailscaleClient, serveArgs, serveOffArgs } from '../lib/tailscale.js';
+import { TailscaleClient } from '../lib/tailscale.js';
+import { serveArgs, serveOffArgs } from '../lib/serve.js';
 import {
     accountsFromProfiles, backendStatus, buildSnapshot, busMessageMatters,
     connectionPath, displayName, dnsLeaf, exitNodeDisplayName, filterExitNodes, funnelClash, funnelMount,

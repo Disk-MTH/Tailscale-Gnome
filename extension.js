@@ -150,11 +150,10 @@ export default class TailscaleGnomeExtension extends Extension {
         this._indicator.destroy();
         this._indicator = null;
 
-        // Every main-loop source the extension creates is removed by one of
-        // the three calls below, each in the same file that adds it:
+        // The indicator owns UI sources and any running speed test. Client
+        // cancellation also removes the CLI and publishing watchdogs.
         //   TailscaleClient.destroy()  poll timer, bus settle, Taildrop
-        //                              receiver restart, serve/funnel
-        //                              watchdog (lib/tailscale.js)
+        //                              receiver restart (lib/tailscale.js)
         //   QuietWindow.close()        debounce and ceiling
         //                              (lib/quiet-window.js)
         //   Notifier.destroy()         pending-banner floors (lib/notify.js)

@@ -18,4 +18,7 @@ import './taildrop.test.js';
 import './util.test.js';
 import './watchers.test.js';
 
+// This suite replaces PATH across awaits. Run it in isolation.
+await import('./serve.test.js');
+
 System.exit(report());
