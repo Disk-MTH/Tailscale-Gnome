@@ -26,7 +26,7 @@ PY_SOURCES  := $(wildcard nautilus/*.py)
 PO_FILES    := $(wildcard po/*.po)
 MO_FILES    := $(patsubst po/%.po,locale/%/LC_MESSAGES/$(DOMAIN).mo,$(PO_FILES))
 
-.PHONY: all schemas install uninstall enable disable reset pack clean test test-syntax help \
+.PHONY: all schemas install uninstall enable disable reset pack clean test check test-syntax help \
         translations pot update-po nested nested-raw nested-config
 
 all: schemas translations
@@ -45,7 +45,8 @@ help:
 	@printf "  nested       Install, then run a nested shell, logs filtered to this extension\n"
 	@printf "  nested-raw   Same, with every extension's output left in\n"
 	@printf "  pack         Build a publishable .shell-extension.zip\n"
-	@printf "  test-syntax  Quick syntax check on every JS file via gjs\n"
+	@printf "  check        Run tests, lint, validate schemas and check the package\n"
+	@printf "  test-syntax  Check syntax of all JS modules with Node.js\n"
 	@printf "  test         Run the unit tests for the pure modules via gjs\n"
 	@printf "  clean        Remove generated files\n"
 
@@ -186,14 +187,17 @@ nested-config:
 	    || printf "Note: not enabled here, so the nested shell will not load it.\n      Run 'make enable' first.\n\n"
 
 test-syntax:
-	@for f in extension.js prefs.js lib/*.js; do \
-	    printf "checking %-25s " "$$f"; \
-	    if gjs -c "imports.gi.GLib;" >/dev/null 2>&1; then \
-	        node --check "$$f" >/dev/null 2>&1 && printf "OK\n" || { printf "FAIL\n"; node --check "$$f"; exit 1; }; \
-	    else \
-	        node --check "$$f" >/dev/null 2>&1 && printf "OK\n" || { printf "FAIL\n"; node --check "$$f"; exit 1; }; \
-	    fi; \
+	@set -e; for f in $(SOURCES) tests/*.js; do \
+	    node --input-type=module --check < "$$f" || { echo "Failed: $$f"; exit 1; }; \
 	done
+
+check: test-syntax test pack
+	@npm run lint
+	@glib-compile-schemas --strict --dry-run schemas
+	@python3 -m py_compile $(PY_SOURCES)
+	@python3 -m json.tool metadata.json >/dev/null
+	@unzip -tq "$(ZIPNAME)"
+	@! unzip -Z1 "$(ZIPNAME)" | grep -E '(^|/)(node_modules|tests|__pycache__)/|\.(pyc|po|pot)$$'
 
 # Unit tests for the modules that carry no Shell imports (notify-policy,
 # watchers). Anything importing resource:///org/gnome/shell/… cannot run

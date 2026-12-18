@@ -1,0 +1,11 @@
+{
+  "name": "tailscale-gnome",
+  "private": true,
+  "scripts": {
+    "lint": "eslint extension.js prefs.js lib prefs tests"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0"
+  }
+}

@@ -1664,3 +1664,15 @@ msgstr "Échec du diagnostic réseau. Essayez de lancer tailscale netcheck dans 
 
 #~ msgid "Guest account"
 #~ msgstr "Compte invité"
+
+#: lib/menu/node-list.js:32
+msgid "Previous"
+msgstr "Précédent"
+
+#: lib/menu/node-list.js:33
+msgid "Next"
+msgstr "Suivant"
+
+#: lib/menu.js:1222
+msgid "Rename items with the same name before archiving."
+msgstr "Renommez les éléments portant le même nom avant de créer l’archive."

@@ -1658,3 +1658,15 @@ msgstr "Netzwerkprüfung fehlgeschlagen. Versuchen Sie, tailscale netcheck im Te
 
 #~ msgid "Guest account"
 #~ msgstr "Gastkonto"
+
+#: lib/menu/node-list.js:32
+msgid "Previous"
+msgstr "Zurück"
+
+#: lib/menu/node-list.js:33
+msgid "Next"
+msgstr "Weiter"
+
+#: lib/menu.js:1222
+msgid "Rename items with the same name before archiving."
+msgstr "Gleichnamige Elemente vor dem Archivieren umbenennen."
