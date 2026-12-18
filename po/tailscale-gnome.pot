@@ -1583,3 +1583,15 @@ msgstr ""
 #: prefs/netcheck.js:87
 msgid "Network check failed. Try running tailscale netcheck in a terminal."
 msgstr ""
+
+#: lib/menu/node-list.js:32
+msgid "Previous"
+msgstr ""
+
+#: lib/menu/node-list.js:33
+msgid "Next"
+msgstr ""
+
+#: lib/menu.js:1222
+msgid "Rename items with the same name before archiving."
+msgstr ""

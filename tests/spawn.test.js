@@ -12,10 +12,11 @@
 // directories is never what comes back for elevation.
 
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 
 import { suite, test, assertEq, assertTrue } from './harness.js';
 import {
-    TAILSCALE_BIN, hasTailscaleCli, tailscaleBin, privilegedTailscaleBin,
+    TAILSCALE_BIN, hasTailscaleCli, isSystemExecutable, tailscaleBin, privilegedTailscaleBin,
 } from '../lib/spawn.js';
 
 // Same shape as tailscale.test.js: PATH is the whole fixture, and it is
@@ -66,6 +67,11 @@ suite('tailscaleBin', () => {
     });
 });
 
+test('a session-writable executable never passes the ownership check', () => {
+    assertEq(isSystemExecutable(stub), false);
+    assertEq(isSystemExecutable('tailscale'), false);
+});
+
 suite('privilegedTailscaleBin', () => {
     // The point of the whole module. PATH belongs to the session, so a
     // hit in it is a hit the session chose; elevating that would turn
@@ -95,4 +101,14 @@ suite('privilegedTailscaleBin', () => {
         const fromEmptyPath = withPath(emptyDir, () => privilegedTailscaleBin());
         assertEq(fromStubPath, fromEmptyPath);
     });
+});
+
+// Some user namespaces remap system ownership. Exercise the positive
+// symlink case on installations with the normal root-owned /bin/sh.
+test('accepts a trusted system executable through distro symlinks', () => {
+    const file = Gio.File.new_for_path('/bin/sh');
+    const info = file.query_info('unix::uid,access::can-write', Gio.FileQueryInfoFlags.NONE, null);
+    if (info.get_attribute_uint32('unix::uid') === 0 &&
+        !info.get_attribute_boolean('access::can-write'))
+        assertTrue(isSystemExecutable('/bin/sh'));
 });

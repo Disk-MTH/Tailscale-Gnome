@@ -121,14 +121,22 @@ your selection, **Auto** to let Tailscale choose, or select a specific node.
 
 When Mullvad exit nodes are available on your tailnet, the menu shows separate
 **Tailnet** and **Mullvad** tabs. Use **Search exit nodes** to filter the current
-tab by machine name, city, country or IP address. Mullvad rows show the
+tab by machine name, city, country or IP address across all pages.
+Mullvad rows show the
 reported location and country flag, and the active Mullvad node carries its
 flag in the status pill.
 
 **Peers** lists and counts your tailnet devices. Mullvad relays appear in the
-**Exit node** menu.
+**Exit node** menu. Both lists show up to 24 devices per page. Use
+**Previous** and **Next** above the list to move between pages.
 
 ## Sending files
+
+Folders and **Send as zip** require Info-ZIP (`zip`). The archive stores
+symbolic links as links and keeps the selected names. Rename items that
+share a name before adding them to the same archive. The optional ZIP
+password cannot contain whitespace. Traditional ZIP encryption offers
+limited protection, so use a separate encryption tool for sensitive files.
 
 Three ways in, one dialog. Whichever you use, the picker that opens is the
 same one, and it is where you choose the peer and confirm.
@@ -235,9 +243,10 @@ Safeguards:
 - `<path>` is never a setting and never taken on trust from `$PATH`. It
   is checked against a fixed list of root-owned system directories in
   `lib/spawn.js` (`/usr/bin`, `/usr/local/bin`, `/bin`, `/usr/sbin`,
-  `/sbin`, NixOS's and Guix's system profiles, `/opt/tailscale/bin`); a
-  Tailscale found anywhere else runs unelevated only, and the four
-  commands above refuse rather than hand it to `pkexec`.
+  `/sbin`, NixOS's and Guix's system profiles, `/opt/tailscale/bin`). A
+  privileged action also checks ownership and write access along the
+  path, including symbolic link targets. A user-local CLI can still
+  run ordinary commands.
 - Passing the resolved path is also what makes those four work off
   `/usr/bin`: `pkexec` does not inherit the caller's environment, so a
   bare `tailscale` would be looked up in its own root `PATH` and, on a
@@ -403,6 +412,27 @@ session bus, and the running Nautilus is on the old one, so both the
 context-menu entry and the shortcut's selection pickup find nobody to talk
 to. Testing those two means installing, logging out and back in.
 
+## Development checks
+
+With Node.js 24, GJS, gettext, GLib tools, Python 3, zip and unzip installed,
+run `npm ci --ignore-scripts` and `make check`. This checks JavaScript syntax,
+lint rules, GJS tests, schemas, translations, the Nautilus module and the
+release archive. The extension has no runtime dependency on Node.js.
+
+For Shell testing, use a separate session and the
+[GNOME review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html).
+Check these flows before submitting a release.
+
+- Open both node lists, page through them, search and clear a query while
+  a peer changes from direct to relayed. Verify the copy and speed buttons.
+- Switch between Tailscale and Headscale, including from the CLI. Check
+  profiles, operator access, routes and the Serve and Funnel lists.
+- Send files and a password-protected folder from the menu and Nautilus.
+  Check cancellation during selection and during archive creation.
+- Run a peer speed test and the network diagnostic in preferences. Repeat
+  without iperf3 installed. Disable the extension with a dialog open, then
+  enable it again and check the Shell journal.
+
 ## Project layout
 
 GNOME Shell loads the menu and dialogs from `lib/`. The preferences
@@ -414,6 +444,8 @@ extension.js            # entry point: lifecycle, shortcuts, D-Bus
 prefs.js                # preferences entry point, one page per file below
 lib/                    # GNOME Shell and shared helpers
 ├── tailscale.js        # client: snapshot, IPN bus, CLI commands
+├── serve.js            # Serve and Funnel commands and approval handling
+├── taildrop.js         # filesystem measurement and ZIP creation
 ├── localapi.js         # read-only LocalAPI client (Unix socket)
 ├── spawn.js            # executable discovery and process management
 ├── iperf.js            # peer speed tests and path sampling
@@ -423,7 +455,9 @@ lib/                    # GNOME Shell and shared helpers
 ├── menu/
 │   ├── speed-test-dialog.js # peer throughput and TCP latency
 │   ├── rows.js         # the rows every submenu is built from
-│   ├── send-dialog.js  # Taildrop send flow + archiving
+│   ├── node-list.js    # paged peer and exit node rows
+│   ├── page.js         # page boundaries
+│   ├── send-dialog.js  # Taildrop selection and recipients
 │   └── publish-dialog.js # Funnel and Serve: one dialog, two modes
 ├── watchers.js         # snapshot diffing into semantic events
 ├── watcher-messages.js # those events, turned into translated wording

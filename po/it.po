@@ -1656,3 +1656,15 @@ msgstr "Verifica di rete non riuscita. Prova a eseguire tailscale netcheck in un
 
 #~ msgid "Guest account"
 #~ msgstr "Account ospite"
+
+#: lib/menu/node-list.js:32
+msgid "Previous"
+msgstr "Precedente"
+
+#: lib/menu/node-list.js:33
+msgid "Next"
+msgstr "Successiva"
+
+#: lib/menu.js:1222
+msgid "Rename items with the same name before archiving."
+msgstr "Rinomina gli elementi con lo stesso nome prima di creare l’archivio."

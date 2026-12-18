@@ -3,6 +3,25 @@
 All notable changes to this project will be documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- Peers and exit nodes load on demand in pages of 24. Exit node search
+  covers the entire selected tab. Changing a peer connection no longer
+  rebuilds an unrelated Mullvad list.
+- Taildrop measures up to four selections at once and updates rows in place.
+
+### Fixed
+- Restored ZIP and folder sends. Invalid passwords and duplicate archive
+  names now stop the transfer. ZIP stores symlinks without following them.
+- Refresh profile details, permissions and published services on external
+  account changes. Report failed reconnects and avoid guessing the login
+  server when profile preferences are unavailable.
+- Clean up pending dialogs, notifications, diagnostics and subprocesses on
+  disable. A request for browser approval no longer reports success.
+- Check ownership and write access along elevated CLI paths. Keep login
+  URLs out of notification history.
+
 ## [1.6.0]
 
 ### Added

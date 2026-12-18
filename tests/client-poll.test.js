@@ -169,8 +169,29 @@ suite('account reauthentication', () => {
         assertDeepEq(calls, [['switch', 'abc']]);
     });
 
+    test('never guesses the login server if preferences are unreadable', () => {
+        const { result, calls } = switchProfile(null, 'NeedsLogin');
+        assertEq(result.ok, false);
+        assertDeepEq(calls, [['switch', 'abc']]);
+    });
+
+    test('a refused up makes the switch fail even on exit zero', () => {
+        const { client } = fakeClient();
+        client._snapshot = { ...client.snapshot, canControl: true };
+        client._fetchStatus = async () => ({ json: { BackendState: 'Stopped' } });
+        client._fetchPrefs = async () => ({});
+        client.refresh = async () => {};
+        client._run = ([cmd]) => ({
+            ok: true, code: 0, stdout: '', stderr: cmd === 'up' ? 'Access denied' : '',
+        });
+        const result = settle(client.switchAccount('abc'));
+        assertEq(result.ok, false);
+        assertTrue(result.denied);
+        client.destroy();
+    });
+
     test('reports a login that failed to start', () => {
-        const { result } = switchProfile(null, 'NeedsLogin', { ok: false, message: 'login failed' });
+        const { result } = switchProfile({}, 'NeedsLogin', { ok: false, message: 'login failed' });
         assertDeepEq(result, { ok: false, message: 'login failed', denied: false });
     });
 
@@ -251,22 +272,38 @@ suite('refresh: what the light poll carries forward', () => {
 });
 
 suite('refresh: a full request landing on a running one', () => {
-    test('is queued rather than dropped', () => {
-        const { client } = fakeClient();
-        client._inflight = true;
-        settle(client.refresh());
-        assertTrue(client._pendingFull, 'the full request was remembered');
-        client._inflight = false;
+    test('a burst of full requests awaits exactly one follow-up', () => {
+        const { client, calls } = fakeClient();
+        client.refresh({ full: false });
+        const a = client.refresh();
+        const b = client.refresh();
+        assertTrue(a === b);
+        const result = settle(b);
+        assertEq(result.accounts.length, 1);
+        assertEq(calls.filter(cmd => cmd === 'status --json').length, 2);
+        assertEq(calls.filter(cmd => cmd === 'switch --list').length, 1);
         client.destroy();
     });
 
-    test('a light request is not queued: the running one already covers it', () => {
-        const { client } = fakeClient();
-        client._inflight = true;
-        settle(client.refresh({ full: false }));
-        assertEq(client._pendingFull, false);
-        client._inflight = false;
+    test('light requests share the running poll', () => {
+        const { client, calls } = fakeClient();
+        const a = client.refresh({ full: false });
+        const b = client.refresh({ full: false });
+        assertTrue(a === b);
+        settle(b);
+        assertEq(calls.length, 2);
         client.destroy();
+    });
+
+    test('disable prevents pending reads and retries from starting', () => {
+        const { client, calls } = fakeClient();
+        client.refresh({ full: false });
+        const pending = client.refresh();
+        client.destroy();
+        settle(pending);
+        settle(client.refresh());
+        assertDeepEq(calls, []);
+        assertEq(client._timerId, 0);
     });
 });
 
@@ -297,6 +334,25 @@ suite('refresh: the LocalAPI comes first', () => {
         '/localapi/v0/profiles/current': PROFILE,
         '/localapi/v0/profiles/': [PROFILE],
     };
+
+    test('external switch invalidates services, current profile and permissions in one poll', () => {
+        const api = { ...WITH_PROFILES };
+        const { client, calls } = fakeClient({ api });
+        const first = settle(client.refresh());
+        assertEq(first.funnels.length, 1);
+        api['/localapi/v0/status'] = {
+            ...JSON.parse(STATUS), CurrentTailnet: { Name: 'second' },
+        };
+        api['/localapi/v0/profiles/'] = REFUSED;
+        api['/localapi/v0/serve-config'] = {};
+        const second = settle(client.refresh({ full: false }));
+        assertEq(second.canControl, false);
+        assertEq(second.accounts[0].current, false);
+        assertDeepEq(second.funnels, []);
+        assertDeepEq(second.serves, []);
+        assertDeepEq(calls, []);
+        client.destroy();
+    });
 
     test('so does a full one, the profile list included', () => {
         const { client, calls } = fakeClient({ api: WITH_PROFILES });
