@@ -26,3 +26,8 @@ jobs:
           sudo apt-get install -y gjs gettext libglib2.0-bin zip unzip
           npm ci --ignore-scripts
       - run: make check
+      - name: Test the packaged extension in GNOME Shell
+        run: |
+          sudo apt-get install -y --no-install-recommends gnome-shell dbus-daemon libgl1-mesa-dri
+          gnome-shell --version
+          make test-shell

@@ -1595,3 +1595,15 @@ msgstr ""
 #: lib/menu.js:1222
 msgid "Rename items with the same name before archiving."
 msgstr ""
+
+#: lib/menu/publish-actions.js:23
+msgid "Services or account changed. Check the list and retry."
+msgstr ""
+
+#: lib/menu/publish-actions.js:25
+msgid "Could not verify the current services. Try again."
+msgstr ""
+
+#: lib/menu/publish-actions.js:27
+msgid "A Serve or Funnel change is already in progress."
+msgstr ""

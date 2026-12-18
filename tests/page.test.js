@@ -30,3 +30,13 @@ test('visible row inputs include path, endpoint and location, ignoring traffic a
         { location: { city: 'Paris' } }, { ips: ['100.64.0.2'] }])
         assertEq(peerEqual(p, { ...p, ...change }), false);
 });
+
+test('search index follows the snapshot even if a node keeps the same id', () => {
+    const index = new WeakMap();
+    const before = { ...nodes[0], location: { city: 'Montréal' } };
+    const after = { ...nodes[0], location: { city: 'Paris' } };
+    assertEq(filterExitNodes([before], 'montreal', index)[0], before);
+    assertEq(filterExitNodes([before], 'MONT exit', index)[0], before);
+    assertEq(filterExitNodes([after], 'montreal', index).length, 0);
+    assertEq(filterExitNodes([after], 'paris', index)[0], after);
+});

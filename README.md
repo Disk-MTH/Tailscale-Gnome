@@ -419,7 +419,12 @@ run `npm ci --ignore-scripts` and `make check`. This checks JavaScript syntax,
 lint rules, GJS tests, schemas, translations, the Nautilus module and the
 release archive. The extension has no runtime dependency on Node.js.
 
-For Shell testing, use a separate session and the
+With GNOME Shell, dbus-run-session and Mesa installed, `make test-shell`
+loads the release ZIP in a headless Wayland session. It uses a temporary
+home directory, settings and a stub CLI. The test driver stays outside the
+ZIP. CI runs both checks on Ubuntu 24.04.
+
+For manual testing, use a separate session and the
 [GNOME review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html).
 Check these flows before submitting a release.
 
@@ -446,6 +451,7 @@ lib/                    # GNOME Shell and shared helpers
 ├── tailscale.js        # client: snapshot, IPN bus, CLI commands
 ├── serve.js            # Serve and Funnel commands and approval handling
 ├── taildrop.js         # filesystem measurement and ZIP creation
+├── file-picker.js      # desktop portal request and cancellation
 ├── localapi.js         # read-only LocalAPI client (Unix socket)
 ├── spawn.js            # executable discovery and process management
 ├── iperf.js            # peer speed tests and path sampling
@@ -458,6 +464,7 @@ lib/                    # GNOME Shell and shared helpers
 │   ├── node-list.js    # paged peer and exit node rows
 │   ├── page.js         # page boundaries
 │   ├── send-dialog.js  # Taildrop selection and recipients
+│   ├── publish-actions.js # service changes and feedback
 │   └── publish-dialog.js # Funnel and Serve: one dialog, two modes
 ├── watchers.js         # snapshot diffing into semantic events
 ├── watcher-messages.js # those events, turned into translated wording
@@ -515,6 +522,12 @@ becomes `https://your-device.your-tailnet.ts.net` for your other machines.
 Both are the same Tailscale feature underneath, so a port is either one or
 the other: each dialog refuses a port the other one uses, rather than let a
 private service end up public by sharing a port with a funnel.
+
+Before each change, the extension reads the current profile and services
+again. If another tool has replaced an entry, the extension stops and
+refreshes the list. A bulk removal can therefore stop partway through.
+The CLI checks and writes are separate, so avoid editing the same port
+simultaneously from another client.
 
 Serve over HTTP or TCP works on any tailnet. Over HTTPS, its default, and for
 every funnel, the tailnet needs HTTPS certificates turned on; Funnel also

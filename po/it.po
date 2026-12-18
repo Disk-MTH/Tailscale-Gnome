@@ -1668,3 +1668,15 @@ msgstr "Successiva"
 #: lib/menu.js:1222
 msgid "Rename items with the same name before archiving."
 msgstr "Rinomina gli elementi con lo stesso nome prima di creare l’archivio."
+
+#: lib/menu/publish-actions.js:23
+msgid "Services or account changed. Check the list and retry."
+msgstr "I servizi o l’account sono cambiati. Controlla l’elenco e riprova."
+
+#: lib/menu/publish-actions.js:25
+msgid "Could not verify the current services. Try again."
+msgstr "Impossibile verificare i servizi attuali. Riprova."
+
+#: lib/menu/publish-actions.js:27
+msgid "A Serve or Funnel change is already in progress."
+msgstr "È già in corso una modifica a Serve o Funnel."
