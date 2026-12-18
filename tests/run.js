@@ -11,6 +11,7 @@ import './diagnostics.test.js';
 import './localapi.test.js';
 import './nautilus-selection.test.js';
 import './notify-policy.test.js';
+import './page.test.js';
 import './spawn.test.js';
 import './tailscale.test.js';
 import './taildrop.test.js';
