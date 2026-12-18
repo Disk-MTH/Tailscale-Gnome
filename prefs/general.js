@@ -11,8 +11,9 @@ import Gtk from "gi://Gtk";
 
 import { gettext as _ } from "resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js";
 
-import { spawn, tailscaleBin } from "../lib/spawn.js";
+import { iperfBin, spawn, tailscaleBin } from "../lib/spawn.js";
 import { makeBackendGroup, resetButton, watchSetting } from "./common.js";
+import { makeNetcheckGroup } from "./netcheck.js";
 import { makeTaildropGroup } from "./taildrop.js";
 
 const DEFAULT_WARN_COLOR = "#e6b800";
@@ -229,6 +230,27 @@ function _makeMenuGroup(settings) {
     row.add_suffix(resetButton(settings, "copy-buttons"));
     group.add(row);
     group.add(_makeConnectionStatusRow(settings));
+
+    const test = new Adw.SwitchRow({
+        title: _("Peer speed tests"),
+        subtitle: _("Show a speed test button for online peers. The peer must run an iperf3 server."),
+    });
+    settings.bind("peer-speed-test", test, "active", Gio.SettingsBindFlags.DEFAULT);
+    test.add_suffix(resetButton(settings, "peer-speed-test"));
+    group.add(test);
+    if (!iperfBin()) {
+        test.sensitive = false;
+        const missing = new Adw.ActionRow({
+            title: _("iperf3 is not installed"),
+            subtitle: _("Install iperf3 with your package manager, then reopen this window."),
+            css_classes: ["warning"],
+        });
+        missing.add_prefix(new Gtk.Image({
+            icon_name: "dialog-warning-symbolic",
+            valign: Gtk.Align.CENTER,
+        }));
+        group.add(missing);
+    }
     return group;
 }
 
@@ -295,6 +317,7 @@ export function makeGeneralPage(settings) {
 
     /* ------------------------------- Menu --------------------------- */
     page.add(_makeMenuGroup(settings));
+    page.add(makeNetcheckGroup());
 
     /* ----------------------------- Taildrop ------------------------- */
     page.add(makeTaildropGroup(settings));

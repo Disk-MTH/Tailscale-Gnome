@@ -60,9 +60,48 @@ with any extension that crowds the menu, not only this one.
 | **Funnel** | Publish, copy, and remove exposed services from a single dialog: HTTPS (a local server, a URL, a Unix socket, a file or folder, or fixed text, under an optional path), raw TCP or TLS-terminated TCP with optional PROXY protocol, and remove them one by one or all at once. |
 | **Serve** | Share a local service with the rest of your tailnet, from the same kind of dialog: HTTPS, HTTP, raw TCP or TLS-terminated TCP, on any port, with the same targets and options as Funnel. Ports used by a funnel are refused, so nothing private ends up on the internet by sharing a port with it. |
 | **Taildrop** | Send and receive files with peers, from the menu, from a keyboard shortcut, or from the file manager. See [Sending files](#sending-files). |
+| **Peer speed tests** | Measure TCP upload and download to a peer running iperf3. See [Testing peer speed](#testing-peer-speed). |
 | **Connection types** | Each peer's dot says whether it is reached directly, through Tailscale's DERP servers or through a peer relay, filled while a connection is up and a ring while the peer is idle, in colours of your choice, with the details on hover. On by default. |
 | **Menu toggles** | Magic DNS, accepted routes, Shields up, SSH server, and LAN access, one tap away. |
 | **Shortcuts** | Bind your own keys for connect, exit node, menu, admin console, Taildrop, Serve, and Funnels. |
+
+## Checking local connectivity
+
+In **Extension settings → General → Local network**, choose **Run check**.
+This runs `tailscale netcheck --format=json` on demand, independently of
+iperf3. It probes UDP, IPv4, IPv6, NAT behaviour, port mapping protocols
+and captive portals. **Unknown** means the probe did not provide an answer.
+The preferred DERP region and its latency describe the local network.
+The extension looks up the region name with `tailscale debug derp-map`,
+falling back to its ID. A specific peer may use a different relay or
+connect directly. Public IP addresses are omitted from the results.
+
+## Testing peer speed
+
+1. Install `iperf3` on both devices. In **Extension settings → General →
+   Quick Settings menu**, enable **Peer speed tests**. It defaults to off.
+   If the local binary is missing, the switch is disabled. Install it and
+   reopen preferences.
+2. On the remote device, run `iperf3 -s -B <peer-tailnet-IP>` with its
+   Tailscale address. The dialog shows the exact command. Keep it running
+   for both transfers. Limit access to TCP 5201 to trusted clients using
+   your tailnet policy and firewall. Stop the server with Ctrl+C afterwards.
+3. In **Peers**, select the speedometer beside the online device and press
+   **Start test**. Only this action generates test traffic. Each direction
+   can saturate the link for five seconds and use substantial data.
+   **Cancel** or Escape stops the test.
+
+The client binds to a local Tailscale address and connects to the selected
+peer's Tailscale IP. It starts no server and changes no VPN, routing or
+firewall settings. Upload goes from this computer to the peer. Download
+uses a second connection in reverse mode. Both rates are measured at the
+receiver. TCP latency is the sender's mean round-trip time under upload
+load, when reported by iperf3.
+
+The dialog samples Tailscale's path once a second during each transfer.
+A change such as **DERP → Direct** means the result spans both paths.
+Brief changes can be missed. Direct describes Tailscale's own path and
+does not rule out an underlying VPN such as WARP.
 
 ## Signing in to Headscale
 
@@ -276,6 +315,7 @@ Open with `gnome-extensions prefs tailscale-gnome@diskmth.fr` or click
 | General       | Exit node indicator: connected (icon / colour) | on / theme |
 | General       | Exit node indicator: disconnected (icon / colour) | on / `#e6b800` |
 | General       | Copy buttons (IP / Magic DNS name / both) | both   |
+| General       | Peer speed tests (requires iperf3) | off           |
 | General       | Show connection types on the peer dots | on    |
 | General       | Dot colours: direct (and idle ring) / DERP relay / peer relay / offline | `#66d68a` / `#e6b800` / `#62a0ea` / `#888888` |
 | General       | Taildrop inbox folder              | `Taildrop` in your download folder |
@@ -365,20 +405,23 @@ to. Testing those two means installing, logging out and back in.
 
 ## Project layout
 
-The two processes are kept apart on disk: `lib/` is loaded only by GNOME
-Shell, `prefs/` only by the preferences window, and `lib/util.js` and
-`lib/notify-policy.js` are the sole modules both may import, so neither
-pulls in the other's toolkit.
+GNOME Shell loads the menu and dialogs from `lib/`. The preferences
+window loads its pages from `prefs/`. Shared helpers such as `lib/spawn.js`
+use neither process's UI toolkit.
 
 ```
 extension.js            # entry point: lifecycle, shortcuts, D-Bus
 prefs.js                # preferences entry point, one page per file below
-lib/                    # GNOME Shell process
+lib/                    # GNOME Shell and shared helpers
 ├── tailscale.js        # client: snapshot, IPN bus, CLI commands
 ├── localapi.js         # read-only LocalAPI client (Unix socket)
+├── spawn.js            # executable discovery and process management
+├── iperf.js            # peer speed tests and path sampling
+├── netcheck.js         # local network diagnostic and DERP map lookup
 ├── indicator.js        # panel icon
 ├── menu.js             # Quick Settings toggle
 ├── menu/
+│   ├── speed-test-dialog.js # peer throughput and TCP latency
 │   ├── rows.js         # the rows every submenu is built from
 │   ├── send-dialog.js  # Taildrop send flow + archiving
 │   └── publish-dialog.js # Funnel and Serve: one dialog, two modes
@@ -392,7 +435,7 @@ lib/                    # GNOME Shell process
 └── util.js             # helpers shared by shell and prefs processes
 prefs/                  # preferences process
 ├── common.js           # settings watcher, reset button, not-installed group
-├── general.js  taildrop.js  notifications.js  shortcuts.js  help.js
+├── general.js  netcheck.js  taildrop.js  notifications.js  shortcuts.js  help.js
 nautilus/               # the nautilus-python extension itself
 icons/  schemas/  stylesheet.css
 ```

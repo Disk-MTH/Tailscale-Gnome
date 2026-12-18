@@ -373,3 +373,25 @@
 .tailscale-funnel-field .tailscale-port-choice {
     padding: 6px 10px;
 }
+
+/* Keep long peer names from widening the dialog. Paths can wrap when
+   the connection changes during a transfer. */
+.tailscale-test-peer,
+.tailscale-test-hint,
+.tailscale-test-row {
+    width: 23em;
+    padding: 2px 14px;
+}
+.tailscale-test-peer {
+    opacity: 0.78;
+}
+.tailscale-test-row {
+    padding-top: 12px;
+}
+.tailscale-test-hint {
+    opacity: 0.72;
+}
+.tailscale-test-value {
+    font-weight: bold;
+    margin-left: 12px;
+}

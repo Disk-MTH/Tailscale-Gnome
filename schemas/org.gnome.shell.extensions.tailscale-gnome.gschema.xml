@@ -51,6 +51,14 @@
                 instead.</description>
         </key>
 
+        <key name="peer-speed-test" type="b">
+            <default>false</default>
+            <summary>Show speed tests for online peers</summary>
+            <description>Offer a TCP speed test when iperf3 is installed.
+                The selected peer must run an iperf3 server. No test starts
+                until the user requests it.</description>
+        </key>
+
         <key name="peer-connection-status" type="b">
             <default>true</default>
             <summary>Show connection types on the peer dots</summary>
