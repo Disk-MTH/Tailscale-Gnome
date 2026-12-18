@@ -14,10 +14,12 @@ import './notify-policy.test.js';
 import './page.test.js';
 import './spawn.test.js';
 import './tailscale.test.js';
-import './taildrop.test.js';
 import './util.test.js';
 import './watchers.test.js';
 
+// Run asynchronous suites after the synchronous GLib main-context tests.
+await import('./file-picker.test.js');
+await import('./taildrop.test.js');
 // This suite replaces PATH across awaits. Run it in isolation.
 await import('./serve.test.js');
 
